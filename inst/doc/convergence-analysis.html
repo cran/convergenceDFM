@@ -342,53 +342,112 @@ convergenceDFM</h1>
 
 
 
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(convergenceDFM)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#&gt; convergenceDFM 0.1.4 - Dynamic Factor Models for Economic Convergence</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; Type vignette(&#39;convergence-analysis&#39;) for an introduction</span></span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(convergenceDFM)</span></code></pre></div>
 <div id="introduction" class="section level2">
 <h2>Introduction</h2>
-<p>The <code>convergenceDFM</code> package provides a comprehensive
-framework for analyzing economic convergence using Dynamic Factor Models
-(DFM) and Factor Ornstein-Uhlenbeck processes.</p>
+<p><code>convergenceDFM</code> analyzes economic convergence between two
+panels of series (for example, labour-value price indices <code>X</code>
+and market price indices <code>Y</code>) combining Dynamic Factor Models
+(DFM) with discrete-time, mean-reverting Ornstein-Uhlenbeck / AR(1)
+factor processes, plus formal convergence and coupling tests.</p>
 </div>
 <div id="basic-usage" class="section level2">
-<h2>Basic Usage</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Load example data</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;example_marxist_data&quot;</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Run complete analysis</span></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">run_complete_factor_analysis_robust</span>(</span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">X_matrix =</span> marxist_prices[, <span class="sc">-</span><span class="dv">1</span>],</span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">Y_matrix =</span> bayesian_cpi[, <span class="sc">-</span><span class="dv">1</span>],</span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">max_comp =</span> <span class="dv">3</span>,</span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">dfm_lags =</span> <span class="dv">1</span>,</span>
-<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">ou_chains =</span> <span class="dv">4</span>,</span>
-<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">ou_iter =</span> <span class="dv">2000</span></span>
-<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>)</span>
-<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co"># View results</span></span>
-<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">summary</span>(results)</span></code></pre></div>
+<h2>Basic usage</h2>
+<p>The end-to-end entry point is
+<code>run_complete_factor_analysis_robust()</code>. The example below
+uses simulated data and skips the Bayesian OU step (which needs a Stan
+backend); set <code>skip_ou = FALSE</code> to run it.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">120</span> <span class="sc">*</span> <span class="dv">8</span>), <span class="dv">120</span>, <span class="dv">8</span>)               <span class="co"># labour-value price indices</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>Y <span class="ot">&lt;-</span> X <span class="sc">+</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">120</span> <span class="sc">*</span> <span class="dv">8</span>, <span class="dv">0</span>, <span class="fl">0.5</span>), <span class="dv">120</span>, <span class="dv">8</span>)   <span class="co"># market price indices</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">run_complete_factor_analysis_robust</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">X_matrix =</span> X, <span class="at">Y_matrix =</span> Y,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">max_comp =</span> <span class="dv">3</span>, <span class="at">dfm_lags =</span> <span class="dv">1</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">skip_ou  =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">make_plots =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">verbose  =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>res<span class="sc">$</span>dfm<span class="sc">$</span>r2_global        <span class="co"># in-sample fit of the factor VAR</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>res<span class="sc">$</span>dfm<span class="sc">$</span>half_life_dominant</span></code></pre></div>
 </div>
-<div id="convergence-tests" class="section level2">
-<h2>Convergence Tests</h2>
-<p>The package includes several convergence tests:</p>
-<ol style="list-style-type: decimal">
-<li><strong>Formal convergence tests</strong>: Unit root tests,
-cointegration</li>
-<li><strong>Robustness tests</strong>: Permutation, reweighting,
-jackknife</li>
-<li><strong>Rotation null tests</strong>: Testing coupling between
-factor spaces</li>
-</ol>
+<div id="coupling-significance-corrected-null" class="section level2">
+<h2>Coupling significance (corrected null)</h2>
+<p>To assess whether the X factors lead the Y factors beyond chance, use
+the time-shift null. <strong>Do not</strong> rely on a rotation null:
+the coupling statistics are invariant to orthogonal rotation, so a
+rotation null cannot reject (see the methodological notes).</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>null <span class="ot">&lt;-</span> <span class="fu">run_rotation_null_on_results</span>(res, <span class="at">B =</span> <span class="dv">500</span>, <span class="at">seed =</span> <span class="dv">1</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                                     <span class="at">null_method =</span> <span class="st">&quot;circular_shift&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>null<span class="sc">$</span>p_values        <span class="co"># Monte Carlo one-sided p-values</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>null<span class="sc">$</span>p_values_fdr    <span class="co"># Benjamini-Hochberg adjusted</span></span></code></pre></div>
+<p>The out-of-sample channel (does lagged X improve the forecast of Y?)
+is tested with a Clark-West statistic:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>dr <span class="ot">&lt;-</span> <span class="fu">deltaR2_ou</span>(res, <span class="at">lag =</span> <span class="dv">1</span>, <span class="at">oos =</span> <span class="cn">TRUE</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>dr<span class="sc">$</span>OOS<span class="sc">$</span>delta_r2_oos</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>dr<span class="sc">$</span>OOS<span class="sc">$</span>cw_p          <span class="co"># Clark-West p-value</span></span></code></pre></div>
 </div>
-<div id="visualization" class="section level2">
-<h2>Visualization</h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Visualize factor dynamics</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">visualize_factor_dynamics</span>(</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">dfm_result =</span> results<span class="sc">$</span>dfm,</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">ou_result =</span> results<span class="sc">$</span>factor_ou,</span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">factors_data =</span> results<span class="sc">$</span>factors</span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span></code></pre></div>
+<div id="convergence-test" class="section level2">
+<h2>Convergence test</h2>
+<p>With a Stan backend, <code>estimate_factor_OU()</code> returns MCMC
+diagnostics and a genuine mean-reversion test: a factor is convergent
+only if the entire credible interval of its persistence <code>phi</code>
+lies inside <code>(-1, 1)</code>. Because <code>phi</code> is
+<em>not</em> constrained to <code>(0, 1)</code>, the test can fail to
+find convergence – it is not true by construction.</p>
+</div>
+<div id="methodological-notes-and-design-decisions" class="section level2">
+<h2>Methodological notes and design decisions</h2>
+<p>This section documents choices that are easy to misread.</p>
+<p><strong>1. The OU model is discrete-time AR(1).</strong> The
+estimated object is a first-order vector autoregression with
+cross-equation coupling, the discrete-time analogue of a coupled
+Ornstein-Uhlenbeck system. For a series sampled at interval ,
+persistence maps to the continuous mean-reversion speed by , i.e. , and
+the half-life is periods. <code>phi</code> is given a generous support
+<code>(-1.5, 1.5)</code> and a weakly-informative, convergence-neutral
+prior <code>normal(0.5, 0.5)</code> so the posterior can place mass on
+unit-root or explosive dynamics; convergence is then a testable
+conclusion.</p>
+<p><strong>2. Factors are PLS scores, not principal components.</strong>
+Factor extraction is supervised (Partial Least Squares uses
+<code>Y</code>), which makes the in-sample fit of “<code>Y</code> from
+<code>X</code> factors” optimistic. Always read the out-of-sample
+diagnostics (<code>r2_oos_*</code>, the Clark-West test) rather than the
+in-sample <code>R^2</code>. This differs from the principal-component
+DFM of Stock-Watson; the references describe the spirit of the approach,
+not an identical estimator.</p>
+<p><strong>3. The coupling null breaks time, not basis.</strong>
+Procrustes, canonical correlations, principal angles and the
+dynamic-beta norm are invariant to orthogonal rotation of either factor
+space. A rotation-based null is therefore degenerate. The valid null
+circularly shifts <code>Y</code> in time (or block-bootstraps it),
+preserving each series’ own autocorrelation while destroying the
+cross-series alignment.</p>
+<p><strong>4. Residual unit-root tests use generated
+regressors.</strong> The equilibrium errors fed to ADF/PP are built from
+<em>estimated</em> OU parameters. Standard Dickey-Fuller critical values
+over-reject on such residuals; corroborate any rejection with
+<code>test_cointegration_control()</code> (Johansen). The package flags
+this with a warning and a <code>caveat</code> field.</p>
+<p><strong>5. The CPI “disaggregation” is a convex weight
+blend.</strong> It mixes a base weight matrix with a time-distributed,
+SVD-derived data weight via . There is no likelihood and no Bayes’ rule;
+the historical “Bayesian”/“posterior” naming is kept only for backward
+compatibility.</p>
+<p><strong>6. The global index is a heuristic summary.</strong> The 0-1
+convergence/robustness indices aggregate transformed sub-scores with
+fixed thresholds. Treat the verdict as a summary, not a calibrated
+probability; base inference on the individual tests and their
+FDR-adjusted p-values.</p>
+</div>
+<div id="reproducibility" class="section level2">
+<h2>Reproducibility</h2>
+<p>Every stochastic routine accepts and honours a <code>seed</code>. The
+pipeline takes a single master <code>seed</code> and threads it through
+data jitter, component selection, OU sampling and the robustness
+tests.</p>
 </div>
 
 

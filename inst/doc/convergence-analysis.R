@@ -8,27 +8,29 @@ knitr::opts_chunk$set(
 library(convergenceDFM)
 
 ## ----example, eval=FALSE------------------------------------------------------
-# # Load example data
-# data("example_marxist_data")
+# set.seed(123)
+# X <- matrix(rnorm(120 * 8), 120, 8)               # labour-value price indices
+# Y <- X + matrix(rnorm(120 * 8, 0, 0.5), 120, 8)   # market price indices
 # 
-# # Run complete analysis
-# results <- run_complete_factor_analysis_robust(
-#   X_matrix = marxist_prices[, -1],
-#   Y_matrix = bayesian_cpi[, -1],
-#   max_comp = 3,
-#   dfm_lags = 1,
-#   ou_chains = 4,
-#   ou_iter = 2000
+# res <- run_complete_factor_analysis_robust(
+#   X_matrix = X, Y_matrix = Y,
+#   max_comp = 3, dfm_lags = 1,
+#   skip_ou  = TRUE,
+#   make_plots = FALSE,
+#   verbose  = FALSE
 # )
 # 
-# # View results
-# summary(results)
+# res$dfm$r2_global        # in-sample fit of the factor VAR
+# res$dfm$half_life_dominant
 
-## ----viz, eval=FALSE----------------------------------------------------------
-# # Visualize factor dynamics
-# visualize_factor_dynamics(
-#   dfm_result = results$dfm,
-#   ou_result = results$factor_ou,
-#   factors_data = results$factors
-# )
+## ----coupling, eval=FALSE-----------------------------------------------------
+# null <- run_rotation_null_on_results(res, B = 500, seed = 1,
+#                                      null_method = "circular_shift")
+# null$p_values        # Monte Carlo one-sided p-values
+# null$p_values_fdr    # Benjamini-Hochberg adjusted
+
+## ----oos, eval=FALSE----------------------------------------------------------
+# dr <- deltaR2_ou(res, lag = 1, oos = TRUE, seed = 1, verbose = FALSE)
+# dr$OOS$delta_r2_oos
+# dr$OOS$cw_p          # Clark-West p-value
 

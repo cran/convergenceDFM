@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Canonical disaggregation and the Leave-Cluster-Out test</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Canonical disaggregation and the
+Leave-Cluster-Out test</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(convergenceDFM)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#&gt; convergenceDFM 0.3.2 - Dynamic Factor Models for Economic Convergence</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; Type vignette(&#39;convergence-analysis&#39;) for an introduction</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; Stan backend: CmdStan available for OU estimation.</span></span></code></pre></div>
+<p>This vignette documents two design decisions of version 0.3.0:</p>
+<ol style="list-style-type: decimal">
+<li>the <strong>single, canonical disaggregation engine</strong>
+(imported from <strong>BayesianDisaggregation</strong>, replacing a
+local duplicate), and</li>
+<li>the <strong>Leave-Cluster-Out</strong> test, which generalizes the
+delete-one-sector jackknife to dropping an entire group of sectors at
+once.</li>
+</ol>
+<p>Both follow the project’s standing criteria: maximum multidimensional
+robustness; keeping the algebraic, statistical and numerical layers
+separate; no claims of uniqueness; and a deliberately plain reading of
+“surviving a leave-out” as <strong>predictive robustness under
+dependence</strong>, not a topological invariant.</p>
+<div id="one-disaggregation-engine-not-two" class="section level2">
+<h2>1. One disaggregation engine, not two</h2>
+<p>Earlier versions of <code>convergenceDFM</code> carried their own
+<code>run_disaggregation_custom_prior()</code>: a deterministic convex
+blend of a prior weight matrix with a singular-vector “likelihood”. That
+blend never conditioned on the observed aggregate index (the Consumer
+Price Index, CPI) – it was a weighting heuristic dressed in Bayesian
+vocabulary – and it duplicated the purpose of the dedicated
+disaggregation package.</p>
+<p>Version 0.3.0 removes that duplicate. The canonical disaggregation
+now lives in one place, <strong>BayesianDisaggregation</strong>, and
+<code>convergenceDFM</code> imports it. The asset reused is the
+<em>engine</em>,
+<code>BayesianDisaggregation::disaggregate_conjugate()</code>: an exact,
+closed-form linear-Gaussian state-space posterior (a Kalman filter with
+a Rauch-Tung-Striebel smoother) for the sectoral price levels given the
+aggregate index and the value-added weights. It conditions genuinely on
+the CPI, and – being pure R, with no Markov chain Monte Carlo – it is
+fast enough to use inside a resampling loop.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>Tn <span class="ot">&lt;-</span> <span class="dv">20</span>; K <span class="ot">&lt;-</span> <span class="dv">4</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>cpi <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">cumprod</span>(<span class="dv">1</span> <span class="sc">+</span> <span class="fu">rnorm</span>(Tn, <span class="fl">0.02</span>, <span class="fl">0.01</span>)) <span class="sc">+</span> <span class="dv">50</span>   <span class="co"># a positive aggregate index</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>W   <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">runif</span>(Tn <span class="sc">*</span> K), Tn, K); W <span class="ot">&lt;-</span> W <span class="sc">/</span> <span class="fu">rowSums</span>(W)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>fit <span class="ot">&lt;-</span> BayesianDisaggregation<span class="sc">::</span><span class="fu">disaggregate_conjugate</span>(cpi, W)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="fu">dim</span>(fit<span class="sc">$</span>phi_summary<span class="sc">$</span>median)     <span class="co"># [T x K] smoothed sectoral levels</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; [1] 20  4</span></span></code></pre></div>
+<p>The honest identification is unchanged from the disaggregation
+package: the <em>aggregate</em> is strongly identified, the
+<em>sectoral</em> split is weakly identified by construction (one linear
+combination is pinned per period; the remaining directions are governed
+by the prior and by temporal smoothness). That is why a point estimate
+is only a summary, and the full posterior draws are what feed the
+downstream nested Ornstein-Uhlenbeck model by multiple imputation.</p>
+<div id="where-the-engine-is-used-here" class="section level3">
+<h3>Where the engine is used here</h3>
+<p><code>test_reweighting_robustness()</code> perturbs the sectoral
+weighting scheme and asks whether the estimated coupling survives. Each
+perturbed scheme is a constant-in-time prior vector, replicated across
+periods to form the weight matrix <code>W</code>; the sectoral levels
+are then the posterior median of the conjugate engine, <em>now genuinely
+conditioned on the CPI</em>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># `path_cpi` and `path_weights` are Excel files; `X_matrix` is the production-side</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co"># panel. The function reads the CPI, aligns it to the weight years, and for each</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co"># alternative prior calls disaggregate_conjugate() internally.</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>rw <span class="ot">&lt;-</span> <span class="fu">test_reweighting_robustness</span>(path_cpi, path_weights, X_matrix,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>                                  <span class="at">max_comp =</span> <span class="dv">3</span>, <span class="at">seed =</span> <span class="dv">11</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>rw<span class="sc">$</span>cv_coupling   <span class="co"># coefficient of variation of the coupling across schemes</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>rw<span class="sc">$</span>robust        <span class="co"># TRUE if CV &lt; 0.30</span></span></code></pre></div>
+<p>The whole routine is reproducible: the seed now governs not only the
+alternative priors but also the data diagnosis and the cross-validated
+component selection, so the couplings no longer depend on call
+order.</p>
+</div>
+</div>
+<div id="leave-cluster-out" class="section level2">
+<h2>2. Leave-Cluster-Out</h2>
+<div id="why-a-cluster-not-a-single-sector" class="section level3">
+<h3>Why a cluster, not a single sector</h3>
+<p><code>test_jackknife_sectors()</code> drops one sector (one column)
+at a time. Under cross-sectional dependence of the input-output kind –
+where sectors are linked by intermediate demand, the relationships
+catalogued in a Leontief table (the “MIP”) – dropping a single sector is
+optimistic: the information of the excluded sector leaks back in through
+its near-collinear neighbours in the same value chain. The coupling then
+looks more stable than it is.</p>
+<p><code>test_leave_cluster_out()</code> removes an <strong>entire value
+chain</strong> at once. With a whole chain gone, the prediction can no
+longer lean on a removed sector’s neighbours; it must rely on the
+general gravitation. This is the cross-sectional companion of the
+temporal nulls already in the package (the circular time-shift /
+moving-block bootstrap in <code>rotation_null_test()</code> and
+<code>test_permutation_robustness()</code>, which break dependence along
+time). It reuses the same coupling pipeline as the jackknife – it does
+not reimplement it.</p>
+</div>
+<div id="the-cluster-map-is-pluggable" class="section level3">
+<h3>The cluster map is pluggable</h3>
+<p>The genuine clusters are value chains defined by inter-industry
+linkages, and the partition is supplied by the user as
+<code>cluster_map</code> (a per-sector label vector, or a named list
+mapping each cluster to its sector names):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>Tn <span class="ot">&lt;-</span> <span class="dv">30</span>; K <span class="ot">&lt;-</span> <span class="dv">6</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>f   <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(<span class="fu">rnorm</span>(Tn))</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>Phi <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>K, <span class="cf">function</span>(k) <span class="dv">100</span> <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> f <span class="sc">+</span> <span class="fu">rnorm</span>(Tn, <span class="dv">0</span>, <span class="dv">1</span>))   <span class="co"># production side</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>phi <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>K, <span class="cf">function</span>(k) Phi[, k] <span class="sc">+</span> <span class="fu">rnorm</span>(Tn, <span class="dv">0</span>, <span class="fl">0.5</span>))    <span class="co"># market side</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">colnames</span>(Phi) <span class="ot">&lt;-</span> <span class="fu">colnames</span>(phi) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;sector_&quot;</span>, <span class="dv">1</span><span class="sc">:</span>K)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>chains <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">chainA =</span> <span class="fu">c</span>(<span class="st">&quot;sector_1&quot;</span>, <span class="st">&quot;sector_2&quot;</span>),</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>               <span class="at">chainB =</span> <span class="fu">c</span>(<span class="st">&quot;sector_3&quot;</span>, <span class="st">&quot;sector_4&quot;</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>               <span class="at">chainC =</span> <span class="fu">c</span>(<span class="st">&quot;sector_5&quot;</span>, <span class="st">&quot;sector_6&quot;</span>))</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>lco <span class="ot">&lt;-</span> <span class="fu">test_leave_cluster_out</span>(Phi, phi, <span class="at">cluster_map =</span> chains, <span class="at">seed =</span> <span class="dv">7</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>                              <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>lco<span class="sc">$</span>baseline</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; [1] 3.139337</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>lco<span class="sc">$</span>cluster_estimates     <span class="co"># coupling with each chain removed</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;   chainA   chainB   chainC </span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt; 2.966818 3.766083 0.954983</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>lco<span class="sc">$</span>robust                <span class="co"># TRUE if no chain changes the coupling by &gt; 50%</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
+</div>
+<div id="a-documented-fallback-until-the-mip-arrives" class="section level3">
+<h3>A documented fallback until the MIP arrives</h3>
+<p>When no <code>cluster_map</code> is supplied, a
+<strong>fallback</strong> partition is built with
+<code>build_cluster_map()</code> and a message flags its use. The
+fallback is an explicit <em>stopgap proxy</em>, not a demand-linkage
+partition:</p>
+<ul>
+<li><code>&quot;correlation&quot;</code> groups sectors by average-linkage
+hierarchical clustering on the correlation distance <code>1 - rho</code>
+between the sectoral series (co-movement);</li>
+<li><code>&quot;com&quot;</code> bins a per-sector organic-composition vector into
+quantile groups (sectors of similar organic composition share a
+profit-rate neighbourhood).</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">build_cluster_map</span>(phi, <span class="at">n_clusters =</span> <span class="dv">3</span>, <span class="at">method =</span> <span class="st">&quot;correlation&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; sector_1 sector_2 sector_3 sector_4 sector_5 sector_6 </span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;        1        2        2        3        1        2</span></span></code></pre></div>
+<p>Neither correlation nor organic composition reproduces input-output
+linkages; they are one-dimensional proxies. Supply the real partition
+through <code>cluster_map</code> once the Leontief table is at hand.</p>
+</div>
+<div id="reading-the-statistical-layer-honestly" class="section level3">
+<h3>Reading the statistical layer honestly</h3>
+<p><code>bias</code> and <code>se</code> are the delete-a-group (block)
+jackknife estimates over the cluster-deletion replicates. They are well
+calibrated for roughly balanced clusters; with strongly unequal clusters
+they are an approximate, conservative summary. The primary outputs are
+the per-cluster <code>influence</code>/<code>retention</code> and the
+<code>robust</code> verdict, which is a robustness diagnostic, not a
+coupling point estimate. The verdict means exactly “no single value
+chain moves the coupling by more than half” – a statement about
+predictive stability under cross-sectional dependence, with no
+topological content.</p>
+<p>The Leave-Cluster-Out is strictly more demanding than the
+single-sector jackknife: dropping a whole chain removes more shared
+variation, so a coupling that is robust to one-sector deletion can still
+be sensitive to chain deletion. That gap is the point of the test.</p>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
